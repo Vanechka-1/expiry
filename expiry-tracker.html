@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Термін придатності</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3348;
+      --text: #e8eaf0;
+      --muted: #7a7f9a;
+      --accent: #4f8cff;
+      --danger: #ff4f6a;
+      --warning: #ffb84f;
+      --ok: #4fdf8c;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 80px;
+    }
+
+    /* Language switcher */
+    .lang-switcher {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .lang-btn-group {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .add-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-form input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+
+    .add-form input:focus { border-color: var(--accent); }
+    .add-form input::placeholder { color: var(--muted); }
+
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); }
+
+    .add-form button {
+      background: var(--accent);
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px;
+      transition: opacity 0.15s, transform 0.1s;
+      width: 100%;
+    }
+
+    .add-form button:active { opacity: 0.85; transform: scale(0.98); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      background: none;
+      border: none;
+      border-radius: 7px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab.active { background: var(--surface2); color: var(--text); }
+
+    .tab .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .items-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-card.expired { border-left: 3px solid var(--danger); }
+    .item-card.warning { border-left: 3px solid var(--warning); }
+    .item-card.ok      { border-left: 3px solid var(--ok); }
+
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .item-info { flex: 1; min-width: 0; }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-date { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .item-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-expired { background: rgba(255,79,106,0.15); color: var(--danger); }
+    .badge-warning { background: rgba(255,184,79,0.15); color: var(--warning); }
+    .badge-ok      { background: rgba(79,223,140,0.15); color: var(--ok); }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 0.9rem;
+    }
+
+    .empty span { display: block; font-size: 2.5rem; margin-bottom: 10px; }
+
+    .summary { display: flex; gap: 8px; margin-bottom: 20px; }
+
+    .stat {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 1.4rem; font-weight: 700; }
+    .stat-label { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+    .stat-num.red    { color: var(--danger); }
+    .stat-num.yellow { color: var(--warning); }
+    .stat-num.green  { color: var(--ok); }
+
+    .sort-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+
+    .sort-row select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Language switcher -->
+<div class="lang-switcher">
+  <div class="lang-btn-group">
+    <button class="lang-btn active" onclick="setLang('uk', this)">🇺🇦 УКР</button>
+    <button class="lang-btn" onclick="setLang('de', this)">🇩🇪 DEU</button>
+  </div>
+</div>
+
+<header>
+  <h1 id="headerTitle">🏪 Термін придатності</h1>
+  <p id="headerSub">Відстежуй що скоро просрочиться</p>
+</header>
+
+<div class="add-form">
+  <input type="text" id="nameInput" placeholder="Назва товару (напр. Принглс)" />
+  <input type="date" id="dateInput" />
+  <button onclick="addItem()" id="addBtn">Додати товар</button>
+</div>
+
+<div class="summary">
+  <div class="stat">
+    <div class="stat-num red" id="countExpired">0</div>
+    <div class="stat-label" id="labelExpired">Прострочено</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num yellow" id="countSoon">0</div>
+    <div class="stat-label" id="labelSoon">Скоро (≤3 дні)</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num green" id="countOk">0</div>
+    <div class="stat-label" id="labelOk">Нормально</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tabAll" onclick="setTab('all', this)">
+    <span class="dot" style="background:#7a7f9a"></span><span id="tabAllLabel">Всі</span>
+  </button>
+  <button class="tab" id="tabExpired" onclick="setTab('expired', this)">
+    <span class="dot" style="background:#ff4f6a"></span><span id="tabExpiredLabel">Прострочено</span>
+  </button>
+  <button class="tab" id="tabSoon" onclick="setTab('soon', this)">
+    <span class="dot" style="background:#ffb84f"></span><span id="tabSoonLabel">Скоро</span>
+  </button>
+  <button class="tab" id="tabOk" onclick="setTab('ok', this)">
+    <span class="dot" style="background:#4fdf8c"></span><span id="tabOkLabel">Норм</span>
+  </button>
+</div>
+
+<div class="sort-row">
+  <select id="sortSelect" onchange="render()">
+    <option value="date" id="sortDateOpt">За датою ↑</option>
+    <option value="name" id="sortNameOpt">За назвою</option>
+  </select>
+</div>
+
+<div class="items-list" id="itemsList"></div>
+
+<script>
+  const T = {
+    uk: {
+      title: '🏪 Термін придатності',
+      sub: 'Відстежуй що скоро просрочиться',
+      placeholder: 'Назва товару (напр. Принглс)',
+      addBtn: 'Додати товар',
+      labelExpired: 'Прострочено',
+      labelSoon: 'Скоро (≤3 дні)',
+      labelOk: 'Нормально',
+      tabAll: 'Всі',
+      tabExpired: 'Прострочено',
+      tabSoon: 'Скоро',
+      tabOk: 'Норм',
+      sortDate: 'За датою ↑',
+      sortName: 'За назвою',
+      until: 'до',
+      badgeExpired: (n) => `Прострочено ${n} дн. тому`,
+      badgeToday: 'Сьогодні! ⚠️',
+      badgeTomorrow: 'Завтра',
+      badgeDays: (n) => n <= 3 ? `${n} дні` : `${n} днів`,
+      emptyExpired: 'Прострочених товарів немає!',
+      emptySoon: 'Нічого скоро не просрочується',
+      emptyOk: 'Нормальних товарів немає',
+      emptyAll: 'Ще немає товарів.<br>Додай перший!',
+      locale: 'uk-UA',
+    },
+    de: {
+      title: '🏪 Mindesthaltbarkeit',
+      sub: 'Behalte den Überblick über ablaufende Produkte',
+      placeholder: 'Produktname (z.B. Pringles)',
+      addBtn: 'Produkt hinzufügen',
+      labelExpired: 'Abgelaufen',
+      labelSoon: 'Bald (≤3 Tage)',
+      labelOk: 'In Ordnung',
+      tabAll: 'Alle',
+      tabExpired: 'Abgelaufen',
+      tabSoon: 'Bald',
+      tabOk: 'OK',
+      sortDate: 'Nach Datum ↑',
+      sortName: 'Nach Name',
+      until: 'bis',
+      badgeExpired: (n) => `Vor ${n} Tag${n === 1 ? '' : 'en'} abgelaufen`,
+      badgeToday: 'Heute! ⚠️',
+      badgeTomorrow: 'Morgen',
+      badgeDays: (n) => n <= 3 ? `${n} Tage` : `${n} Tage`,
+      emptyExpired: 'Keine abgelaufenen Produkte!',
+      emptySoon: 'Nichts läuft bald ab',
+      emptyOk: 'Keine Produkte in Ordnung',
+      emptyAll: 'Noch keine Produkte.<br>Füge das erste hinzu!',
+      locale: 'de-DE',
+    }
+  };
+
+  let lang = localStorage.getItem('expiry_lang') || 'uk';
+  let items = JSON.parse(localStorage.getItem('expiry_items') || '[]');
+  let currentTab = 'all';
+
+  const today = new Date();
+  document.getElementById('dateInput').value = today.toISOString().split('T')[0];
+
+  function t() { return T[lang]; }
+
+  function setLang(l, el) {
+    lang = l;
+    localStorage.setItem('expiry_lang', l);
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    applyLang();
+    render();
+  }
+
+  function applyLang() {
+    const tx = t();
+    document.getElementById('headerTitle').textContent = tx.title;
+    document.getElementById('headerSub').textContent = tx.sub;
+    document.getElementById('nameInput').placeholder = tx.placeholder;
+    document.getElementById('addBtn').textContent = tx.addBtn;
+    document.getElementById('labelExpired').textContent = tx.labelExpired;
+    document.getElementById('labelSoon').textContent = tx.labelSoon;
+    document.getElementById('labelOk').textContent = tx.labelOk;
+    document.getElementById('tabAllLabel').textContent = tx.tabAll;
+    document.getElementById('tabExpiredLabel').textContent = tx.tabExpired;
+    document.getElementById('tabSoonLabel').textContent = tx.tabSoon;
+    document.getElementById('tabOkLabel').textContent = tx.tabOk;
+    document.getElementById('sortDateOpt').textContent = tx.sortDate;
+    document.getElementById('sortNameOpt').textContent = tx.sortName;
+    document.documentElement.lang = lang;
+  }
+
+  function save() {
+    localStorage.setItem('expiry_items', JSON.stringify(items));
+  }
+
+  function getDaysLeft(dateStr) {
+    const exp = new Date(dateStr);
+    const now = new Date();
+    now.setHours(0,0,0,0);
+    exp.setHours(0,0,0,0);
+    return Math.round((exp - now) / 86400000);
+  }
+
+  function getStatus(days) {
+    if (days < 0) return 'expired';
+    if (days <= 3) return 'warning';
+    return 'ok';
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString(t().locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function badgeText(days) {
+    const tx = t();
+    if (days < 0) return tx.badgeExpired(Math.abs(days));
+    if (days === 0) return tx.badgeToday;
+    if (days === 1) return tx.badgeTomorrow;
+    return tx.badgeDays(days);
+  }
+
+  function addItem() {
+    const name = document.getElementById('nameInput').value.trim();
+    const date = document.getElementById('dateInput').value;
+    if (!name) { document.getElementById('nameInput').focus(); return; }
+    if (!date) { document.getElementById('dateInput').focus(); return; }
+    items.push({ id: Date.now(), name, date });
+    save();
+    document.getElementById('nameInput').value = '';
+    document.getElementById('nameInput').focus();
+    render();
+  }
+
+  function deleteItem(id) {
+    items = items.filter(i => i.id !== id);
+    save();
+    render();
+  }
+
+  function setTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const sort = document.getElementById('sortSelect').value;
+    const tx = t();
+    let list = [...items];
+
+    if (sort === 'date') {
+      list.sort((a,b) => new Date(a.date) - new Date(b.date));
+    } else {
+      list.sort((a,b) => a.name.localeCompare(b.name, lang));
+    }
+
+    let expired = 0, soon = 0, ok = 0;
+    list.forEach(item => {
+      const s = getStatus(getDaysLeft(item.date));
+      if (s === 'expired') expired++;
+      else if (s === 'warning') soon++;
+      else ok++;
+    });
+
+    document.getElementById('countExpired').textContent = expired;
+    document.getElementById('countSoon').textContent = soon;
+    document.getElementById('countOk').textContent = ok;
+
+    if (currentTab !== 'all') {
+      list = list.filter(item => {
+        const s = getStatus(getDaysLeft(item.date));
+        if (currentTab === 'expired') return s === 'expired';
+        if (currentTab === 'soon')    return s === 'warning';
+        if (currentTab === 'ok')      return s === 'ok';
+      });
+    }
+
+    const container = document.getElementById('itemsList');
+
+    if (list.length === 0) {
+      const icon = currentTab === 'expired' ? '✅' : '📦';
+      const msg = currentTab === 'expired' ? tx.emptyExpired :
+                  currentTab === 'soon'    ? tx.emptySoon :
+                  currentTab === 'ok'      ? tx.emptyOk : tx.emptyAll;
+      container.innerHTML = `<div class="empty"><span>${icon}</span>${msg}</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      const days = getDaysLeft(item.date);
+      const status = getStatus(days);
+      const cardClass = status === 'expired' ? 'expired' : status === 'warning' ? 'warning' : 'ok';
+      const dotColor = status === 'expired' ? '#ff4f6a' : status === 'warning' ? '#ffb84f' : '#4fdf8c';
+      const badgeClass = status === 'expired' ? 'badge-expired' : status === 'warning' ? 'badge-warning' : 'badge-ok';
+
+      return `
+        <div class="item-card ${cardClass}">
+          <div class="status-dot" style="background:${dotColor}"></div>
+          <div class="item-info">
+            <div class="item-name">${escHtml(item.name)}</div>
+            <div class="item-date">${tx.until} ${formatDate(item.date)}</div>
+          </div>
+          <span class="item-badge ${badgeClass}">${badgeText(days)}</span>
+          <button class="delete-btn" onclick="deleteItem(${item.id})" title="✕">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('dateInput').focus();
+  });
+  document.getElementById('dateInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem();
+  });
+
+  // Init: restore saved lang button state
+  if (lang === 'de') {
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.textContent.includes('DEU'));
+    });
+  }
+
+  applyLang();
+  render();
+</script>
+</body>
+</html>
